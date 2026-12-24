@@ -192,7 +192,3 @@ knock-outs after an adjustment, and weekday/weekend/negative-rate financing roll
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
-
----
-
-<sub>More on Delta One and structured products at [derivativesinsights.com](https://derivativesinsights.com).</sub>
