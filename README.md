@@ -24,68 +24,80 @@ pip install git+https://github.com/NicolasDujardin-Fin/di-pricing   # or: uv add
 | `di_pricing.turbo.gap_risk` | Overnight gap stress and gap premium |
 
 `TurboSpec` holds the contractual terms (immutable); `TurboState` holds
-$K_t$, $B_t$, the ratio and the knock-out flag. Every function returns a **new** state.
+$`K_t`$, $`B_t`$, the ratio and the knock-out flag. Every function returns a **new** state.
 
 ## Formulas
 
-**Notation.** $S_t$ spot, $K_t$ financing level, $B_t$ barrier, $\text{Ratio}$
-number of Turbos per underlying, $\text{FX}_t$ units of underlying currency per
-unit of Turbo currency ($1$ if identical).
+**Notation.** $`S_t`$ spot, $`K_t`$ financing level, $`B_t`$ barrier, $`\text{Ratio}`$
+number of Turbos per underlying, $`\text{FX}_t`$ units of underlying currency per
+unit of Turbo currency ($`1`$ if identical).
 
 ### 1. Daily roll of the financing level
 
-Over $\Delta d$ calendar days ($1$ on a weekday, $3$ from Friday to Monday) and
-basis $B \in \{360, 365\}$:
+Over $`\Delta d`$ calendar days ($`1`$ on a weekday, $`3`$ from Friday to Monday) and
+basis $`B \in \{360, 365\}`$:
 
-$$K_t^{\text{long}} = K_{t-1}\left(1 + (r_{\text{ref}} + s_{\text{fin}})\frac{\Delta d}{B}\right),
+```math
+K_t^{\text{long}} = K_{t-1}\left(1 + (r_{\text{ref}} + s_{\text{fin}})\frac{\Delta d}{B}\right),
 \qquad
-K_t^{\text{short}} = K_{t-1}\left(1 + (r_{\text{ref}} - s_{\text{fin}})\frac{\Delta d}{B}\right)$$
+K_t^{\text{short}} = K_{t-1}\left(1 + (r_{\text{ref}} - s_{\text{fin}})\frac{\Delta d}{B}\right)
+```
 
-The rate applied over $]t-1, t]$ is the fixing of $t-1$. With negative rates the
+The rate applied over $`]t-1, t]`$ is the fixing of $`t-1`$. With negative rates the
 level simply decreases. The published level is rounded each day (6 decimals by
 default) and the next roll starts from the rounded value.
 
 ### 2. Value and risk metrics
 
-$$V_t^{\text{long}} = \frac{\max(0,\, S_t - K_t)}{\text{Ratio}\cdot\text{FX}_t},
+```math
+V_t^{\text{long}} = \frac{\max(0,\, S_t - K_t)}{\text{Ratio}\cdot\text{FX}_t},
 \qquad
-V_t^{\text{short}} = \frac{\max(0,\, K_t - S_t)}{\text{Ratio}\cdot\text{FX}_t}$$
+V_t^{\text{short}} = \frac{\max(0,\, K_t - S_t)}{\text{Ratio}\cdot\text{FX}_t}
+```
 
-$$\text{Leverage}_t = \frac{S_t}{V_t\cdot\text{Ratio}\cdot\text{FX}_t},
+```math
+\text{Leverage}_t = \frac{S_t}{V_t\cdot\text{Ratio}\cdot\text{FX}_t},
 \qquad
 d_t^{\text{long}} = \frac{S_t - B_t}{S_t},
 \qquad
-d_t^{\text{short}} = \frac{B_t - S_t}{S_t}$$
+d_t^{\text{short}} = \frac{B_t - S_t}{S_t}
+```
 
-Knock-out: $S^{\text{low}}_t \le B_t$ (long) or $S^{\text{high}}_t \ge B_t$ (short).
-For a Mini-Future ($B_t \neq K_t$), the residual value after unwinding the hedge
-at $S_{\text{liq}}$ is
+Knock-out: $`S^{\text{low}}_t \le B_t`$ (long) or $`S^{\text{high}}_t \ge B_t`$ (short).
+For a Mini-Future ($`B_t \neq K_t`$), the residual value after unwinding the hedge
+at $`S_{\text{liq}}`$ is
 
-$$V_{\text{res}}^{\text{long}} = \frac{\max(0,\, S_{\text{liq}} - K_t)}{\text{Ratio}\cdot\text{FX}_t},
+```math
+V_{\text{res}}^{\text{long}} = \frac{\max(0,\, S_{\text{liq}} - K_t)}{\text{Ratio}\cdot\text{FX}_t},
 \qquad
-V_{\text{res}}^{\text{short}} = \frac{\max(0,\, K_t - S_{\text{liq}})}{\text{Ratio}\cdot\text{FX}_t}$$
+V_{\text{res}}^{\text{short}} = \frac{\max(0,\, K_t - S_{\text{liq}})}{\text{Ratio}\cdot\text{FX}_t}
+```
 
 ### 3. Corporate actions (at the open of the ex-date)
 
-Every event is reduced to a triplet $(m, a, r)$:
+Every event is reduced to a triplet $`(m, a, r)`$:
 
-$$K_{\text{new}} = K_{\text{old}}\, m - a, \qquad B_{\text{new}} = B_{\text{old}}\, m - a,
-\qquad \text{Ratio}_{\text{new}} = \text{Ratio}_{\text{old}}\, r$$
+```math
+K_{\text{new}} = K_{\text{old}}\, m - a, \qquad B_{\text{new}} = B_{\text{old}}\, m - a,
+\qquad \text{Ratio}_{\text{new}} = \text{Ratio}_{\text{old}}\, r
+```
 
-| Event | $m$ | $a$ | $r$ |
+| Event | $`m`$ | $`a`$ | $`r`$ |
 |---|---|---|---|
-| Dividend $D$ | $1$ | $\lambda D$ | $1$ |
-| Split $k$-for-1 (reverse: $k<1$) | $1/k$ | $0$ | $1/k$ |
-| Rights issue | $R = \text{TERP}/S_{\text{cum}}$ | $0$ | $R$ |
-| Spin-off | $R = 1 - V_{\text{spinoff}}/S_{\text{cum}}$ | $0$ | $R$ |
+| Dividend $`D`$ | $`1`$ | $`\lambda D`$ | $`1`$ |
+| Split $`k`$-for-1 (reverse: $`k<1`$) | $`1/k`$ | $`0`$ | $`1/k`$ |
+| Rights issue | $`R = \text{TERP}/S_{\text{cum}}`$ | $`0`$ | $`R`$ |
+| Spin-off | $`R = 1 - V_{\text{spinoff}}/S_{\text{cum}}`$ | $`0`$ | $`R`$ |
 
-$$\text{TERP} = \frac{N_{\text{old}} S_{\text{cum}} + N_{\text{new}} P_{\text{sub}}}{N_{\text{old}} + N_{\text{new}}}$$
+```math
+\text{TERP} = \frac{N_{\text{old}} S_{\text{cum}} + N_{\text{new}} P_{\text{sub}}}{N_{\text{old}} + N_{\text{new}}}
+```
 
-**Tax asymmetry.** $\lambda \in [0,1]$ is the retention factor: $1 - w$ on a
-long ($w$ = withholding tax on the hedge), $1$ on a short. A short's value is
+**Tax asymmetry.** $`\lambda \in [0,1]`$ is the retention factor: $`1 - w`$ on a
+long ($`w`$ = withholding tax on the hedge), $`1`$ on a short. A short's value is
 exactly invariant through a dividend. A long holder loses
-$(1-\lambda)D/(\text{Ratio}\cdot\text{FX})$, which is the withholding tax, and
-the distance to the barrier shrinks by $(1-\lambda)D$.
+$`(1-\lambda)D/(\text{Ratio}\cdot\text{FX})`$, which is the withholding tax, and
+the distance to the barrier shrinks by $`(1-\lambda)D`$.
 
 **No artificial knock-out.** Adjustments are applied at the open, before the
 barrier is checked against ex-date prices.
@@ -93,12 +105,14 @@ barrier is checked against ex-date prices.
 ### 4. Overnight gap risk
 
 The issuer can't unwind its hedge overnight. If the underlying opens beyond
-$K$, the issuer loses $\max(0, K - S_{\text{open}})/(\text{Ratio}\cdot\text{FX})$
-(long). Under a driftless lognormal overnight move with volatility $\sigma$
-over $\tau = n/365$, the expected loss is a short-dated option struck at $K$:
+$`K`$, the issuer loses $`\max(0, K - S_{\text{open}})/(\text{Ratio}\cdot\text{FX})`$
+(long). Under a driftless lognormal overnight move with volatility $`\sigma`$
+over $`\tau = n/365`$, the expected loss is a short-dated option struck at $`K`$:
 
-$$\mathbb{E}[L^{\text{long}}] = \frac{K N(-d_2) - S N(-d_1)}{\text{Ratio}\cdot\text{FX}},
-\qquad d_{1,2} = \frac{\ln(S/K) \pm \tfrac12 \sigma^2\tau}{\sigma\sqrt{\tau}}$$
+```math
+\mathbb{E}[L^{\text{long}}] = \frac{K N(-d_2) - S N(-d_1)}{\text{Ratio}\cdot\text{FX}},
+\qquad d_{1,2} = \frac{\ln(S/K) \pm \tfrac12 \sigma^2\tau}{\sigma\sqrt{\tau}}
+```
 
 ## Worked example: a long Mini-Future
 
