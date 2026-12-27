@@ -80,6 +80,8 @@ class TurboSpec:
             Mini-Futures): :math:`B = K (1 + \text{buffer})` (LONG) or
             :math:`B = K (1 - \text{buffer})` (SHORT) at each reset, and a
             knock-out pays a residual value.
+        knock_out_amount: Minimum amount paid per Turbo on a knock-out, in
+            Turbo currency (e.g. ``0.001`` EUR at some issuers). Default 0.
         level_decimals: Rounding of published :math:`K_t` and :math:`B_t`
             (``None`` = no rounding).
         ratio_decimals: Rounding of the ratio after a corporate action
@@ -95,6 +97,7 @@ class TurboSpec:
     day_count: DayCount = DayCount.ACT_360
     dividend_factor: float = 1.0
     stop_loss_buffer: float = 0.0
+    knock_out_amount: float = 0.0
     level_decimals: int | None = 6
     ratio_decimals: int | None = None
     currency: str = "EUR"
@@ -104,10 +107,11 @@ class TurboSpec:
         _require(self.financing_spread >= 0.0, "financing_spread must be >= 0")
         _require(0.0 <= self.dividend_factor <= 1.0, "dividend_factor must be in [0, 1]")
         _require(0.0 <= self.stop_loss_buffer < 1.0, "stop_loss_buffer must be in [0, 1)")
+        _require(self.knock_out_amount >= 0.0, "knock_out_amount must be >= 0")
 
     @property
     def has_stop_loss_buffer(self) -> bool:
-        """``True`` when the barrier differs from the financing level (:math:`B \neq K`)."""
+        r"""``True`` when the barrier differs from the financing level (:math:`B \neq K`)."""
         return self.stop_loss_buffer > 0.0
 
 

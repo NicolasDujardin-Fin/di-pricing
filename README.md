@@ -116,6 +116,11 @@ over $`\tau = n/365`$, the expected loss is a short-dated option struck at $`K`$
 \qquad d_{1,2} = \frac{\ln(S/K) \pm \tfrac12 \sigma^2\tau}{\sigma\sqrt{\tau}}
 ```
 
+The issuer charges this expected loss as a premium over the intrinsic value,
+mostly visible when $`B = K`$: `price_with_gap_premium` returns $`P = V + \mathbb{E}[L]`$.
+A knock-out can also pay a contractual minimum (`TurboSpec.knock_out_amount`,
+e.g. 0.001 EUR).
+
 ## Worked example: a long Turbo with a stop-loss ($`B \neq K`$)
 
 ```python

@@ -34,6 +34,7 @@ from di_pricing import (
     is_knocked_out,
     overnight_gap_premium,
     price,
+    price_with_gap_premium,
     residual_value,
     roll_state,
 )
@@ -227,6 +228,7 @@ def gap(p: dict[str, Any]) -> dict[str, Any]:
         "gap_to_strike": k / spot - 1.0,
         "value": value,
         "premium": premium,
+        "price": price_with_gap_premium(spec, state, spot, vol, nights),
         "premium_bps": gap_premium_bps(spec, state, spot, vol, nights) if value > 0 else None,
         "knocked_out": is_knocked_out(spec.side, state.barrier, MarketState(TODAY, spot)),
     }

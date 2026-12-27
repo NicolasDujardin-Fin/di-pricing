@@ -148,13 +148,18 @@ def price(
     market: MarketState,
     liquidation_price: float | None = None,
 ) -> TurboQuote:
-    """Price one Turbo / Mini-Future.
+    r"""Price one Turbo / Mini-Future (intrinsic value, no gap premium).
 
-    If knocked out (by ``state`` or by ``market``):
+    If knocked out (by ``state`` or by ``market``), the value is floored at
+    ``spec.knock_out_amount``:
 
-    * :math:`B = K` (no stop-loss buffer): value 0;
-    * :math:`B \neq K` (stop-loss buffer, Turbo or Mini-Future): residual value at
-      ``liquidation_price``, which is then required.
+    * :math:`B = K` (no stop-loss buffer): ``knock_out_amount``;
+    * :math:`B \neq K` (stop-loss buffer, Turbo or Mini-Future):
+      :math:`\max(V_{\text{res}}, \text{knock\_out\_amount})` with the residual
+      value at ``liquidation_price``, which is then required.
+
+    For a price including the issuer's gap premium, see
+    :func:`di_pricing.turbo.gap_risk.price_with_gap_premium`.
 
     Raises:
         ValueError: knocked out with :math:`B \neq K` and no ``liquidation_price``.
@@ -179,4 +184,5 @@ def price(
         )
     else:
         value = 0.0
+    value = max(value, spec.knock_out_amount)
     return TurboQuote(value=value, leverage=math.nan, barrier_distance=distance, knocked_out=True)

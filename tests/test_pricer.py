@@ -76,3 +76,18 @@ def test_invalid_inputs():
         intrinsic_value(Side.LONG, 100.0, 90.0, 0.0)
     with pytest.raises(ValueError):
         MarketState(D, spot=-1.0)
+
+
+def test_knock_out_amount_floor():
+    crash = MarketState(D, spot=91.0, low=89.0)
+    equal = TurboSpec("T-BEST", Side.LONG, 0.02, knock_out_amount=0.001)
+    s_equal = TurboState(D, financing_level=90.0, barrier=90.0, ratio=10.0)
+    assert price(equal, s_equal, crash).value == 0.001
+
+    buffered = TurboSpec("T-SL", Side.LONG, 0.02, stop_loss_buffer=0.03, knock_out_amount=0.001)
+    s_gap = TurboState(D, financing_level=90.0, barrier=92.7, ratio=10.0)
+    assert price(buffered, s_gap, crash, liquidation_price=88.0).value == 0.001  # gap below K
+    assert price(buffered, s_gap, crash, liquidation_price=92.0).value == pytest.approx(0.2)
+
+    with pytest.raises(ValueError):
+        TurboSpec("X", Side.LONG, 0.02, knock_out_amount=-0.01)

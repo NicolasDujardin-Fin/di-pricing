@@ -37,6 +37,17 @@ Expressed as an annualised spread on the Turbo value :math:`V`:
 
     \text{premium}_{\text{bp}} = \frac{\mathbb{E}[L]}{V}\cdot\frac{365}{n}\cdot 10^4
 
+Price including the gap premium
+-------------------------------
+Issuers charge the gap risk to the holder as a premium over the intrinsic
+value (*Aufgeld*), mostly visible when :math:`B = K`; with a large enough
+stop-loss buffer the product trades close to intrinsic value. The fair price
+over :math:`n` nights is simply
+
+.. math::
+
+    P = V + \mathbb{E}[L]
+
 This is a deliberately simple model (no jumps, no fat tails): use
 :func:`gap_stress_table` for explicit jump scenarios.
 """
@@ -49,7 +60,13 @@ from collections.abc import Sequence
 from di_pricing.common.types import Side, TurboSpec, TurboState
 from di_pricing.turbo.pricer import intrinsic_value
 
-__all__ = ["gap_loss", "gap_stress_table", "overnight_gap_premium", "gap_premium_bps"]
+__all__ = [
+    "gap_loss",
+    "gap_stress_table",
+    "overnight_gap_premium",
+    "gap_premium_bps",
+    "price_with_gap_premium",
+]
 
 
 def _norm_cdf(x: float) -> float:
@@ -126,3 +143,16 @@ def gap_premium_bps(
         raise ValueError("intrinsic value is zero: premium in bp is undefined")
     loss = overnight_gap_premium(spec, state, spot, overnight_vol, nights, fx)
     return loss / value * (365.0 / nights) * 1e4
+
+
+def price_with_gap_premium(
+    spec: TurboSpec,
+    state: TurboState,
+    spot: float,
+    overnight_vol: float,
+    nights: int = 1,
+    fx: float = 1.0,
+) -> float:
+    """Intrinsic value plus the expected overnight gap loss: :math:`P = V + E[L]`."""
+    value = intrinsic_value(spec.side, spot, state.financing_level, state.ratio, fx)
+    return value + overnight_gap_premium(spec, state, spot, overnight_vol, nights, fx)

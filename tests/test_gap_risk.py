@@ -49,3 +49,11 @@ def test_premium_in_bps():
     assert bps == pytest.approx(loss / 0.5 * 365 * 1e4)
     with pytest.raises(ValueError):
         gap_premium_bps(LONG, STATE, 90.0, 0.30)  # zero intrinsic value
+
+
+def test_price_with_gap_premium():
+    from di_pricing.turbo.gap_risk import price_with_gap_premium
+
+    p = price_with_gap_premium(LONG, STATE, 100.0, overnight_vol=0.30)
+    assert p == pytest.approx(0.5 + overnight_gap_premium(LONG, STATE, 100.0, 0.30))
+    assert p > 0.5

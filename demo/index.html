@@ -93,7 +93,7 @@
 
   <section id="s-gap">
     <h2>4. Overnight gap risk</h2>
-    <p>The issuer is hedged intraday, but not overnight. If the share opens beyond K, the hedge is unwound at a worse price and the issuer pays the difference. The expected loss is the gap premium.</p>
+    <p>The issuer is hedged intraday, but not overnight. If the share opens beyond K, the hedge is unwound at a worse price and the issuer pays the difference. The issuer charges this expected loss as a premium over the intrinsic value, mostly visible when B = K; a wide enough stop-loss buffer absorbs it.</p>
     <div class="grid">
       <div class="controls" data-block="gap"></div>
       <div><div class="chart" id="c-gap"></div><div class="cards" id="k-gap"></div></div>
@@ -386,10 +386,10 @@ function renderGap() {
   }
   Plotly.react("c-gap", traces, L, PLOT_CONFIG);
   cards("k-gap", [
-    ["Turbo value", num(r.value)],
-    ["Expected loss / Turbo", r.premium.toExponential(2)],
-    ["Gap premium (annualised)", r.premium_bps === null ? "–" : r.premium_bps.toFixed(0) + " bp"],
-    ["Status", r.knocked_out ? "Knocked out" : "Alive", r.knocked_out ? "bad" : "ok"],
+    ["Intrinsic value V", num(r.value, 6)],
+    ["Gap premium E[L]", num(r.premium, 6)],
+    ["Price V + E[L]", num(r.price, 6)],
+    ["Premium (annualised)", r.premium_bps === null ? "–" : r.premium_bps.toFixed(0) + " bp"],
   ]);
 }
 

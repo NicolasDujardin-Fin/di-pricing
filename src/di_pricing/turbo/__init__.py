@@ -12,6 +12,7 @@ from di_pricing.turbo.gap_risk import (
     gap_premium_bps,
     gap_stress_table,
     overnight_gap_premium,
+    price_with_gap_premium,
 )
 from di_pricing.turbo.pricer import (
     TurboQuote,
@@ -36,6 +37,7 @@ __all__ = [
     "leverage",
     "overnight_gap_premium",
     "price",
+    "price_with_gap_premium",
     "reset_stop_loss",
     "residual_value",
     "roll_factor",
