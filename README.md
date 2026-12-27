@@ -178,6 +178,15 @@ print(f"{overnight_gap_premium(spec, state, 100.0, overnight_vol=0.30):.8f}")  #
 print(f"{gap_premium_bps(spec, state, 100.0, overnight_vol=0.30):.0f} bp")     # 161 bp
 ```
 
+## Interactive payoff page
+
+A single-page demo plots Turbo and Mini-Future payoffs, the financing drift,
+corporate-action adjustments and overnight gap risk. It runs the package's real
+Python source in the browser through [Pyodide](https://pyodide.org), with no server-side code.
+
+- Online: https://nicolasdujardin-fin.github.io/di-pricing/
+- Locally: `uv run python demo/serve.py`, then open http://localhost:8000
+
 ## Development
 
 ```bash
