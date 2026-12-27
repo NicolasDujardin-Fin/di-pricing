@@ -26,7 +26,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp demo/index.html demo/app.py _site/
+          cp demo/index.html demo/app.py demo/og-image.png _site/
           cp -r src/di_pricing _site/di_pricing
           find _site -name "__pycache__" -prune -exec rm -rf {} +
       - uses: actions/configure-pages@v5
