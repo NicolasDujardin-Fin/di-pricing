@@ -45,30 +45,30 @@ def test_knock_out_equality_and_intraday_extremes():
     assert not is_knocked_out(Side.SHORT, 105.0, MarketState(D, spot=104.0))
 
 
-def test_residual_value_mini_future():
+def test_residual_value_with_stop_loss_buffer():
     assert residual_value(Side.LONG, 92.0, 90.0, 10.0) == pytest.approx(0.2)
     assert residual_value(Side.LONG, 88.0, 90.0, 10.0) == 0.0  # gap below K
     assert residual_value(Side.SHORT, 108.0, 110.0, 10.0) == pytest.approx(0.2)
 
 
 def test_price_quote_and_knock_out_paths():
-    turbo = TurboSpec("T", Side.LONG, 0.02)
-    mini = TurboSpec("M", Side.LONG, 0.02, stop_loss_buffer=0.03)
-    s_turbo = TurboState(D, financing_level=90.0, barrier=90.0, ratio=10.0)
-    s_mini = TurboState(D, financing_level=90.0, barrier=92.7, ratio=10.0)
+    no_buffer = TurboSpec("T-BEST", Side.LONG, 0.02)
+    buffered = TurboSpec("T-SL", Side.LONG, 0.02, stop_loss_buffer=0.03)
+    s_equal = TurboState(D, financing_level=90.0, barrier=90.0, ratio=10.0)
+    s_gap = TurboState(D, financing_level=90.0, barrier=92.7, ratio=10.0)
 
-    q = price(turbo, s_turbo, MarketState(D, spot=100.0))
+    q = price(no_buffer, s_equal, MarketState(D, spot=100.0))
     assert (q.value, q.leverage, q.knocked_out) == (pytest.approx(1.0), pytest.approx(10.0), False)
 
     crash = MarketState(D, spot=91.0, low=89.0)
-    assert price(turbo, s_turbo, crash).value == 0.0
-    assert price(mini, s_mini, crash, liquidation_price=92.0).value == pytest.approx(0.2)
+    assert price(no_buffer, s_equal, crash).value == 0.0
+    assert price(buffered, s_gap, crash, liquidation_price=92.0).value == pytest.approx(0.2)
     with pytest.raises(ValueError):
-        price(mini, s_mini, crash)
+        price(buffered, s_gap, crash)
 
-    flagged = check_knock_out(mini, s_mini, crash)
+    flagged = check_knock_out(buffered, s_gap, crash)
     assert flagged.knocked_out
-    assert math.isnan(price(mini, flagged, MarketState(D, 100.0), liquidation_price=92.0).leverage)
+    assert math.isnan(price(buffered, flagged, MarketState(D, 100.0), liquidation_price=92.0).leverage)
 
 
 def test_invalid_inputs():

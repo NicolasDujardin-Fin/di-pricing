@@ -64,7 +64,9 @@ d_t^{\text{short}} = \frac{B_t - S_t}{S_t}
 ```
 
 Knock-out: $`S^{\text{low}}_t \le B_t`$ (long) or $`S^{\text{high}}_t \ge B_t`$ (short).
-For a Mini-Future ($`B_t \neq K_t`$), the residual value after unwinding the hedge
+The barrier is set by the prospectus, whatever the product is called. With
+$`B_t = K_t`$ (e.g. BEST Turbos) a knock-out pays nothing. With $`B_t \neq K_t`$
+(Turbos with a stop-loss, Mini-Futures), the residual value after unwinding the hedge
 at $`S_{\text{liq}}`$ is
 
 ```math
@@ -114,7 +116,7 @@ over $`\tau = n/365`$, the expected loss is a short-dated option struck at $`K`$
 \qquad d_{1,2} = \frac{\ln(S/K) \pm \tfrac12 \sigma^2\tau}{\sigma\sqrt{\tau}}
 ```
 
-## Worked example: a long Mini-Future
+## Worked example: a long Turbo with a stop-loss ($`B \neq K`$)
 
 ```python
 from datetime import date
@@ -124,7 +126,7 @@ from di_pricing import (
 )
 
 spec = TurboSpec(
-    name="MINI LONG",
+    name="TURBO LONG SL",
     side=Side.LONG,
     financing_spread=0.025,                                   # 2.5 %
     dividend_factor=default_dividend_factor(Side.LONG, 0.15), # lambda = 0.85
@@ -159,7 +161,7 @@ q = price(spec, state, MarketState(wed, spot=41.0, low=40.2), liquidation_price=
 print(q.knocked_out, f"{q.value:.4f}")                                    # True 0.1840
 ```
 
-## Worked example: gap risk on a classic Turbo
+## Worked example: gap risk on a Turbo with $`B = K`$
 
 ```python
 from datetime import date
@@ -167,7 +169,7 @@ from di_pricing import (
     Side, TurboSpec, TurboState, gap_premium_bps, gap_stress_table, overnight_gap_premium,
 )
 
-spec = TurboSpec("TURBO LONG", Side.LONG, financing_spread=0.02)
+spec = TurboSpec("TURBO LONG BEST", Side.LONG, financing_spread=0.02)
 state = TurboState(date(2026, 3, 9), financing_level=95.0, barrier=95.0, ratio=10.0)
 # Spot 100: value 0.50, leverage 20
 
@@ -180,7 +182,7 @@ print(f"{gap_premium_bps(spec, state, 100.0, overnight_vol=0.30):.0f} bp")     #
 
 ## Interactive payoff page
 
-A single-page demo plots Turbo and Mini-Future payoffs, the financing drift,
+A single-page demo plots Turbo and Mini-Future payoffs, with $`B = K`$ or $`B \neq K`$, the financing drift,
 corporate-action adjustments and overnight gap risk. It runs the package's real
 Python source in the browser through [Pyodide](https://pyodide.org), with no server-side code.
 

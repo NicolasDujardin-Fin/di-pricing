@@ -55,7 +55,7 @@ def test_intrinsic_value_invariance(side, action, s_ex):
     v_cum = _value(spec, state, S_CUM)
     new = apply_corporate_action(state, action, spec)
     assert _value(spec, new, s_ex) == pytest.approx(v_cum, abs=1e-9)
-    assert new.barrier == new.financing_level  # Turbo stays a Turbo
+    assert new.barrier == new.financing_level  # B = K is preserved
 
 
 def test_rights_issue_terp_and_factor():
@@ -114,8 +114,8 @@ def test_dividend_larger_than_level_rejected():
         apply_corporate_action(state, Dividend(EX, 200.0), spec)
 
 
-def test_mini_future_barrier_adjusted_like_level():
-    spec = TurboSpec("M", Side.LONG, 0.02, stop_loss_buffer=0.03)
+def test_barrier_with_buffer_adjusted_like_level():
+    spec = TurboSpec("SL", Side.LONG, 0.02, stop_loss_buffer=0.03)
     state = TurboState(EX, financing_level=80.0, barrier=82.4, ratio=10.0)
     new = apply_corporate_action(state, StockSplit(EX, 4.0), spec)
     assert (new.financing_level, new.barrier) == (pytest.approx(20.0), pytest.approx(20.6))

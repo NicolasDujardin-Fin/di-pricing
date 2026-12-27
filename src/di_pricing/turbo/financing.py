@@ -22,9 +22,10 @@ Conventions
   level moves towards the spot). The only guard is a strictly positive factor.
 * The published level is rounded each day (``spec.level_decimals``) and the
   next roll starts from the rounded value, like an issuer's daily publication.
-* Barrier: a classic Turbo keeps :math:`B_t = K_t`. A Mini-Future keeps its
-  barrier fixed between resets; call :func:`reset_stop_loss` on the reset
-  dates defined by the prospectus.
+* Barrier: with no stop-loss buffer the barrier follows the level,
+  :math:`B_t = K_t`. With a buffer (:math:`B \neq K`, whether the product is
+  called a Turbo or a Mini-Future) the barrier stays fixed between resets;
+  call :func:`reset_stop_loss` on the reset dates defined by the prospectus.
 """
 
 from __future__ import annotations
@@ -114,7 +115,7 @@ def roll_state(
         spec.day_count,
     )
     level = round_half_up(raw, spec.level_decimals)
-    barrier = state.barrier if spec.is_mini_future else level
+    barrier = state.barrier if spec.has_stop_loss_buffer else level
     return replace(state, as_of=to_date, financing_level=level, barrier=barrier)
 
 
@@ -162,7 +163,7 @@ def reset_stop_loss(state: TurboState, spec: TurboSpec) -> TurboState:
         B = K\,(1 + \text{buffer}) \ \text{(LONG)}, \qquad
         B = K\,(1 - \text{buffer}) \ \text{(SHORT)}
 
-    For a classic Turbo (buffer 0) this gives :math:`B = K`.
+    With no buffer this gives :math:`B = K`.
     """
     if state.knocked_out:
         return state

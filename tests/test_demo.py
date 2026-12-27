@@ -28,16 +28,16 @@ def test_page_loads_every_package_module():
 
 
 @pytest.mark.parametrize("side,strike", [("long", 85.0), ("short", 115.0)])
-@pytest.mark.parametrize("product", ["turbo", "mini"])
-def test_payoff(side, strike, product):
-    r = _call(app.payoff, side=side, product=product, spot=100.0, strike=strike, buffer=0.03)
+@pytest.mark.parametrize("barrier", ["equal", "buffer"])
+def test_payoff(side, strike, barrier):
+    r = _call(app.payoff, side=side, barrier=barrier, spot=100.0, strike=strike, buffer=0.03)
     assert r["value"] == pytest.approx(1.5)
     assert r["leverage"] == pytest.approx(100.0 / 15.0)
     assert len(r["x"]) == len(r["alive"]) == len(r["residual"])
 
 
-def test_payoff_knocked_out_mini_gives_residual():
-    r = _call(app.payoff, side="long", product="mini", spot=86.0, strike=85.0, buffer=0.03)
+def test_payoff_knocked_out_with_buffer_gives_residual():
+    r = _call(app.payoff, side="long", barrier="buffer", spot=86.0, strike=85.0, buffer=0.03)
     assert r["knocked_out"] and r["value"] == pytest.approx(0.1)
     assert r["leverage"] is None
 
@@ -65,7 +65,7 @@ def test_corporate_action_long_dividend_tax():
 
 
 def test_gap():
-    r = _call(app.gap, side="long", product="turbo", spot=100.0, strike=95.0, buffer=0.02, vol=0.30, nights=1)
+    r = _call(app.gap, side="long", barrier="equal", spot=100.0, strike=95.0, buffer=0.02, vol=0.30, nights=1)
     assert r["premium_bps"] == pytest.approx(161.39, abs=0.01)
     assert r["gap_to_strike"] == pytest.approx(-0.05)
 

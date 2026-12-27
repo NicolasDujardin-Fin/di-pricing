@@ -67,7 +67,7 @@ def _side(p: dict[str, Any]) -> Side:
 
 
 def _spec(p: dict[str, Any], **kw: Any) -> TurboSpec:
-    buffer = float(p.get("buffer", 0.0)) if p.get("product") == "mini" else 0.0
+    buffer = float(p.get("buffer", 0.0)) if p.get("barrier") == "buffer" else 0.0
     return TurboSpec("demo", _side(p), financing_spread=0.0, stop_loss_buffer=buffer, **kw)
 
 
@@ -78,7 +78,7 @@ def _grid(lo: float, hi: float, n: int = 301) -> list[float]:
 
 @_endpoint
 def payoff(p: dict[str, Any]) -> dict[str, Any]:
-    """Value against spot for a Turbo / Mini-Future, plus the current quote."""
+    """Value against spot, with B = K or B != K, plus the current quote."""
     spec = _spec(p)
     spot, k = float(p["spot"]), float(p["strike"])
     state = TurboState.at_issue(spec, TODAY, financing_level=k, ratio=RATIO)
@@ -92,7 +92,7 @@ def payoff(p: dict[str, Any]) -> dict[str, Any]:
     for s in xs:
         if is_knocked_out(spec.side, b, MarketState(TODAY, s)):
             alive.append(None)
-            residual.append(residual_value(spec.side, s, k, RATIO) if spec.is_mini_future else 0.0)
+            residual.append(residual_value(spec.side, s, k, RATIO) if spec.has_stop_loss_buffer else 0.0)
         else:
             alive.append(intrinsic_value(spec.side, s, k, RATIO))
             residual.append(None)

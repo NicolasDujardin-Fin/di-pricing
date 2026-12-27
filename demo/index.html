@@ -66,7 +66,7 @@
 <main>
   <section id="s-payoff">
     <h2>1. Payoff</h2>
-    <p>Value of one Turbo against the spot. A Turbo dies at the barrier (B = K). A Mini-Future has a stop-loss buffer: when hit, the hedge is unwound and the holder gets a residual value.</p>
+    <p>Value of one Turbo against the spot. The barrier is set by the prospectus, whatever the product is called. With B = K (e.g. BEST Turbos) a knock-out pays nothing. With a stop-loss buffer, B ≠ K (Turbos with a stop-loss, Mini-Futures): when the barrier is hit, the hedge is unwound and the holder gets a residual value.</p>
     <div class="grid">
       <div class="controls" data-block="payoff"></div>
       <div><div class="chart" id="c-payoff"></div><div class="cards" id="k-payoff"></div></div>
@@ -147,13 +147,13 @@ function cards(id, items) {
 const state = {};
 const BLOCKS = {
   payoff: {
-    params: { side: "long", product: "mini", spot: 100, strike: 85, buffer: 0.03 },
+    params: { side: "long", barrier: "buffer", spot: 100, strike: 85, buffer: 0.03 },
     controls: [
       ["seg", "side", "Side", [["long", "Long"], ["short", "Short"]]],
-      ["seg", "product", "Product", [["turbo", "Turbo"], ["mini", "Mini-Future"]]],
+      ["seg", "barrier", "Barrier", [["equal", "B = K"], ["buffer", "B ≠ K (stop-loss)"]]],
       ["range", "spot", "Spot S", 50, 150, 0.5, v => v.toFixed(1)],
       ["range", "strike", "Financing level K", 50, 150, 0.5, v => v.toFixed(1)],
-      ["range", "buffer", "Stop-loss buffer (Mini)", 0.01, 0.10, 0.005, v => pct(v, 1)],
+      ["range", "buffer", "Stop-loss buffer (B vs K)", 0.01, 0.10, 0.005, v => pct(v, 1)],
     ],
     sideDefaults: { long: { strike: 85 }, short: { strike: 115 } },
   },
@@ -181,12 +181,12 @@ const BLOCKS = {
     sideDefaults: { long: { strike: 80 }, short: { strike: 120 } },
   },
   gap: {
-    params: { side: "long", product: "turbo", spot: 100, strike: 95, buffer: 0.02, vol: 0.30, nights: 1 },
+    params: { side: "long", barrier: "equal", spot: 100, strike: 95, buffer: 0.02, vol: 0.30, nights: 1 },
     controls: [
       ["seg", "side", "Side", [["long", "Long"], ["short", "Short"]]],
-      ["seg", "product", "Product", [["turbo", "Turbo"], ["mini", "Mini-Future"]]],
+      ["seg", "barrier", "Barrier", [["equal", "B = K"], ["buffer", "B ≠ K (stop-loss)"]]],
       ["range", "strike", "Financing level K (S = 100)", 60, 140, 0.5, v => v.toFixed(1)],
-      ["range", "buffer", "Stop-loss buffer (Mini)", 0.01, 0.10, 0.005, v => pct(v, 1)],
+      ["range", "buffer", "Stop-loss buffer (B vs K)", 0.01, 0.10, 0.005, v => pct(v, 1)],
       ["range", "vol", "Overnight volatility σ (annualised)", 0.05, 0.80, 0.01, v => pct(v, 0)],
       ["seg", "nights", "Nights", [[1, "1 (weekday)"], [3, "3 (weekend)"]]],
     ],
@@ -245,7 +245,7 @@ function refreshControls(name) {
     wrap.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", String(p[wrap.dataset.key]) === b.dataset.value));
     if (wrap.sync) wrap.sync();
     let visible = !wrap.dataset.onlyFor || wrap.dataset.onlyFor === p.event;
-    if (wrap.dataset.key === "buffer") visible = p.product === "mini";
+    if (wrap.dataset.key === "buffer") visible = p.barrier === "buffer";
     if (wrap.dataset.key === "withholding") visible = p.event === "dividend";
     wrap.style.display = visible ? "" : "none";
   }
@@ -269,12 +269,12 @@ function call(fn, params) {
 function renderPayoff() {
   const p = state.payoff;
   const r = call("payoff", p);
-  const mini = p.product === "mini";
+  const buffered = p.barrier === "buffer";
   const traces = [
     { type: "scatter", mode: "lines", x: r.x, y: r.alive, name: "Value (barrier not hit)",
       line: { color: C.blue, width: 2.5 }, hovertemplate: "S=%{x:.2f}<br>V=%{y:.4f}<extra></extra>" },
   ];
-  if (mini) traces.push({ type: "scatter", mode: "lines", x: r.x, y: r.residual, name: "Residual value (unwound at S)",
+  if (buffered) traces.push({ type: "scatter", mode: "lines", x: r.x, y: r.residual, name: "Residual value (unwound at S)",
       line: { color: C.violet, width: 2, dash: "dash" }, hovertemplate: "S_liq=%{x:.2f}<br>V_res=%{y:.4f}<extra></extra>" });
   traces.push({ type: "scatter", mode: "markers", x: [r.spot], y: [r.value], showlegend: false,
       marker: { color: C.blue, size: 11, line: { color: "#fff", width: 2 } }, hovertemplate: "Current<br>S=%{x:.2f}<br>V=%{y:.4f}<extra></extra>" });
@@ -285,18 +285,18 @@ function renderPayoff() {
                   fillcolor: "rgba(220,38,38,0.06)", line: { width: 0 }, layer: "below" });
   L.annotations.push({ x: long ? r.lo : r.hi, y: 0.5, xref: "x", yref: "paper", text: "knock-out zone", showarrow: false,
                        font: { color: C.red, size: 11 }, xanchor: long ? "left" : "right" });
-  if (mini) {
+  if (buffered) {
     const kSide = r.strike < r.barrier ? "right" : "left";
     vline(L, r.barrier, C.red, "dash", `B = ${r.barrier.toFixed(2)}`, -8, kSide === "right" ? "left" : "right");
     vline(L, r.strike, C.grey, "dash", `K = ${r.strike.toFixed(2)}`, -8, kSide);
   } else {
-    vline(L, r.strike, C.red, "dash", `K = B = ${r.strike.toFixed(2)}`, -8);
+    vline(L, r.strike, C.red, "dash", `B = K = ${r.strike.toFixed(2)}`, -8);
   }
   vline(L, r.spot, C.green, "dot", `S = ${r.spot.toFixed(2)}`, -26);
   Plotly.react("c-payoff", traces, L, PLOT_CONFIG);
 
   cards("k-payoff", [
-    [r.knocked_out ? (mini ? "Residual value" : "Value") : "Value", num(r.value)],
+    [r.knocked_out ? (buffered ? "Residual value" : "Value") : "Value", num(r.value)],
     ["Leverage", r.knocked_out || r.leverage === null ? "–" : r.leverage.toFixed(2) + "×"],
     ["Distance to barrier", pct(r.distance)],
     ["Status", r.knocked_out ? "Knocked out" : "Alive", r.knocked_out ? "bad" : "ok"],
@@ -377,12 +377,12 @@ function renderGap() {
   const L = baseLayout("Opening gap vs previous close", "Issuer loss per Turbo");
   L.xaxis.tickformat = ".0%";
   L.showlegend = false;
-  if (p.product === "mini") {
+  if (p.barrier === "buffer") {
     const kSide = r.gap_to_strike < r.gap_to_barrier ? "right" : "left";
     vline(L, r.gap_to_barrier, C.red, "dash", `B (${pct(r.gap_to_barrier, 1)})`, -8, kSide === "right" ? "left" : "right");
     vline(L, r.gap_to_strike, C.grey, "dash", `K (${pct(r.gap_to_strike, 1)})`, -8, kSide);
   } else {
-    vline(L, r.gap_to_strike, C.red, "dash", `K = B (${pct(r.gap_to_strike, 1)})`, -8);
+    vline(L, r.gap_to_strike, C.red, "dash", `B = K (${pct(r.gap_to_strike, 1)})`, -8);
   }
   Plotly.react("c-gap", traces, L, PLOT_CONFIG);
   cards("k-gap", [

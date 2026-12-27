@@ -73,10 +73,13 @@ class TurboSpec:
         day_count: Convention used for the daily financing roll.
         dividend_factor: Tax retention factor :math:`\lambda \in [0, 1]` applied
             to dividends (see :func:`default_dividend_factor`).
-        stop_loss_buffer: Relative gap between barrier and financing level.
-            ``0`` means a classic Turbo (:math:`B_t = K_t`); ``> 0`` means a
-            Mini-Future with :math:`B = K (1 + \text{buffer})` (LONG) or
-            :math:`B = K (1 - \text{buffer})` (SHORT) at each reset.
+        stop_loss_buffer: Relative gap between barrier and financing level,
+            set by the prospectus and independent of the product's name.
+            ``0`` means :math:`B_t = K_t` (e.g. BEST Turbos): a knock-out pays
+            nothing. ``> 0`` means :math:`B \neq K` (Turbos with a stop-loss,
+            Mini-Futures): :math:`B = K (1 + \text{buffer})` (LONG) or
+            :math:`B = K (1 - \text{buffer})` (SHORT) at each reset, and a
+            knock-out pays a residual value.
         level_decimals: Rounding of published :math:`K_t` and :math:`B_t`
             (``None`` = no rounding).
         ratio_decimals: Rounding of the ratio after a corporate action
@@ -103,8 +106,8 @@ class TurboSpec:
         _require(0.0 <= self.stop_loss_buffer < 1.0, "stop_loss_buffer must be in [0, 1)")
 
     @property
-    def is_mini_future(self) -> bool:
-        """``True`` when the barrier differs from the financing level."""
+    def has_stop_loss_buffer(self) -> bool:
+        """``True`` when the barrier differs from the financing level (:math:`B \neq K`)."""
         return self.stop_loss_buffer > 0.0
 
 

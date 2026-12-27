@@ -27,7 +27,7 @@ def test_weekday_roll_long_and_short():
     short = roll_state(_state(THU), _spec(Side.SHORT), ref_rate=0.03, to_date=FRI)
     assert long_.financing_level == 100.013889  # 100 * (1 + 0.05/360), 6 decimals
     assert short.financing_level == 100.002778  # 100 * (1 + 0.01/360)
-    assert long_.barrier == long_.financing_level  # classic Turbo: B = K
+    assert long_.barrier == long_.financing_level  # no stop-loss buffer: B follows K
 
 
 def test_weekend_roll_is_three_days():
@@ -92,7 +92,7 @@ def test_daily_rounding_is_path_dependent():
     assert s.financing_level == 100.05
 
 
-def test_mini_future_barrier_fixed_until_reset():
+def test_barrier_with_buffer_fixed_until_reset():
     spec = _spec(Side.LONG, stop_loss_buffer=0.03)
     s = TurboState.at_issue(spec, THU, financing_level=100.0, ratio=10.0)
     assert s.barrier == pytest.approx(103.0)

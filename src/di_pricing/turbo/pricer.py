@@ -22,7 +22,8 @@ Knock-out: LONG when the low touches or crosses the barrier
 (:math:`S^{\text{low}} \le B_t`), SHORT when the high does
 (:math:`S^{\text{high}} \ge B_t`). Equality triggers the knock-out.
 
-Residual value of a Mini-Future after a knock-out, the hedge being unwound at
+Residual value after a knock-out when :math:`B \neq K` (Turbo with a stop-loss,
+Mini-Future), the hedge being unwound at
 :math:`S_{\text{liq}}`:
 
 .. math::
@@ -151,11 +152,12 @@ def price(
 
     If knocked out (by ``state`` or by ``market``):
 
-    * classic Turbo (:math:`B = K`): value 0;
-    * Mini-Future: residual value at ``liquidation_price``, which is then required.
+    * :math:`B = K` (no stop-loss buffer): value 0;
+    * :math:`B \neq K` (stop-loss buffer, Turbo or Mini-Future): residual value at
+      ``liquidation_price``, which is then required.
 
     Raises:
-        ValueError: knocked-out Mini-Future without ``liquidation_price``.
+        ValueError: knocked out with :math:`B \neq K` and no ``liquidation_price``.
     """
     side = spec.side
     distance = barrier_distance(side, market.spot, state.barrier)
@@ -169,9 +171,9 @@ def price(
             knocked_out=False,
         )
 
-    if spec.is_mini_future:
+    if spec.has_stop_loss_buffer:
         if liquidation_price is None:
-            raise ValueError("knocked-out Mini-Future: liquidation_price is required")
+            raise ValueError("knocked out with B != K: liquidation_price is required")
         value = residual_value(
             side, liquidation_price, state.financing_level, state.ratio, market.fx
         )
