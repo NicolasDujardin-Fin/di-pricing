@@ -1,14 +1,9 @@
 # di-pricing
 
 Transparent, dependency-free Python pricing of **Turbo Certificates / Mini-Futures**
-(Delta One financing products), with a complete and realistic treatment of
-**corporate actions**.
+(Delta One financing products), with treatment of **corporate actions**.
 
 **▶ [Interactive payoff demo](https://nicolasdujardin-fin.github.io/di-pricing/)**: move the sliders, every number is computed in your browser by this package.
-
-- Pure standard library (`math`, `datetime`, `decimal`), Python 3.11+, fully typed.
-- No black box: every function documents the formula it implements.
-- Small, modular core designed to be extended to other forward-type products.
 
 ```bash
 pip install git+https://github.com/NicolasDujardin-Fin/di-pricing   # or: uv add git+https://...
@@ -188,10 +183,6 @@ print(f"{gap_premium_bps(spec, state, 100.0, overnight_vol=0.30):.0f} bp")     #
 ```
 
 ## Interactive payoff page
-
-A single-page demo plots Turbo and Mini-Future payoffs, with $`B = K`$ or $`B \neq K`$, the financing drift,
-corporate-action adjustments and overnight gap risk. It runs the package's real
-Python source in the browser through [Pyodide](https://pyodide.org), with no server-side code.
 
 - Online: https://nicolasdujardin-fin.github.io/di-pricing/
 - Locally: `uv run python demo/serve.py`, then open http://localhost:8000
