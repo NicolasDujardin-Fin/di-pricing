@@ -4,6 +4,8 @@ Transparent, dependency-free Python pricing of **Turbo Certificates / Mini-Futur
 (Delta One financing products), with a complete and realistic treatment of
 **corporate actions**.
 
+**▶ [Interactive payoff demo](https://nicolasdujardin-fin.github.io/di-pricing/)**: move the sliders, every number is computed in your browser by this package.
+
 - Pure standard library (`math`, `datetime`, `decimal`), Python 3.11+, fully typed.
 - No black box: every function documents the formula it implements.
 - Small, modular core designed to be extended to other forward-type products.
